@@ -54,8 +54,7 @@ Shutdown cancels the timer, probes and webhooks before draining HTTP handlers.
   prefixes) and retains secondary/accent/case weights. The dependency and its
   key encoding are pinned and covered by Node/Go differential tests. Its older
   Unicode collation tables can still order newly added/rare characters differently
-  from a newer Node ICU. This is an explicit compatibility limit, not a claim of
-  identical ordering for every Unicode string. Custom category order is preserved.
+  from a newer Node ICU. Custom category order is preserved.
 - All API JSON fields and documented status codes remain compatible. HTTP server
   headers, static file validators, unknown-route HTML and log message formatting
   belong to their respective runtime and are not byte-identical. JSON input is
