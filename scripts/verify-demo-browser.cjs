@@ -138,7 +138,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.evaluate(() => window.cardBlurs), 0, 'polling must not move focus off a host card');
     await page.keyboard.press('Enter');
     assert.ok(await page.locator('#detail-modal').isVisible(), 'Enter opens host details');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'detail-dialog', 'opening details moves focus into the dialog');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'modal-name', 'opening details moves focus into the dialog');
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.monitorId), keyboardCardId, 'closing details returns focus to the host card');
 

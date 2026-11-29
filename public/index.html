@@ -219,13 +219,12 @@
        class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
     <button type="button" tabindex="-1" aria-label="關閉" onclick="hideDetailModal()"
             class="absolute inset-0 cursor-default"></button>
-    <div id="detail-dialog" role="dialog" aria-labelledby="modal-name" tabindex="-1"
-         class="modal relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-xl overflow-hidden focus:outline-none">
+    <div class="modal relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-xl overflow-hidden">
       
       <div class="p-6">
         <div class="flex justify-between items-start">
           <div>
-            <div id="modal-name" class="font-semibold text-2xl text-slate-800 dark:text-white"></div>
+            <div id="modal-name" tabindex="-1" class="font-semibold text-2xl text-slate-800 dark:text-white focus:outline-none"></div>
             <div id="modal-ip" class="ip-text text-emerald-600 dark:text-emerald-400 mt-0.5"></div>
           </div>
           <div id="modal-status-badge"></div>
@@ -633,7 +632,7 @@
       const isUp = monitor.status === 'up';
       const isDown = monitor.status === 'down';
       const isError = monitor.status === 'error';
-      const statusText = isUp ? '上線' : isDown ? '離線' : isError ? '檢查錯誤' : '未知';
+      const statusText = { up: '上線', down: '離線', error: '檢查錯誤' }[monitor.status] || '未知';
 
       card.type = 'button';
       card.dataset.monitorId = monitor.id;
@@ -862,7 +861,8 @@
 
       document.getElementById('detail-modal').classList.remove('hidden');
       document.getElementById('detail-modal').classList.add('flex');
-      document.getElementById('detail-dialog').focus({ preventScroll: true });
+      // Start screen readers at the host name; the next Tab reaches the dialog buttons.
+      document.getElementById('modal-name').focus({ preventScroll: true });
     }
 
     function hideDetailModal() {
@@ -1062,7 +1062,7 @@
       document.addEventListener('keydown', e => {
         // Cards and the detail dialog can hold focus after mouse use too; treat them like the page body.
         const shortcutTarget = document.activeElement.tagName === 'BODY'
-          || document.activeElement.matches('[data-filter], [data-monitor-id], #detail-dialog');
+          || document.activeElement.matches('[data-filter], [data-monitor-id], #modal-name');
         if (e.key === '/' && shortcutTarget) { e.preventDefault(); showAddModal(); }
         if ((e.key.toLowerCase() === 'r') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); refreshUI(); }
         if (e.key === 'Escape' && !e.isComposing) {
