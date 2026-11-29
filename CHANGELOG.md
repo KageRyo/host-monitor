@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Dashboard
+
+- Make the stats filter cards and host cards usable with a keyboard and screen reader. They are now buttons with a visible focus outline, and the active filter is announced as pressed. The host detail dialog takes focus when it opens and returns it to the host card when it closes. Polling no longer moves focus off the focused card.
+
 ## 0.2.0 — 2026-10-26
 
 ### Go service and deployment

@@ -120,6 +120,28 @@ const server = http.createServer((req, res) => {
      'inline SVG icon must have non-zero dimensions'
    );
 
+    // Filters and host cards work from the keyboard, and polling keeps keyboard focus in place.
+    const downFilter = page.locator('#global-stats [data-filter="down"]');
+    await downFilter.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('.monitor-card').count(), 2, 'Enter applies a filter');
+    assert.equal(await downFilter.getAttribute('aria-pressed'), 'true');
+    assert.ok(await downFilter.evaluate(element => element === document.activeElement), 'filter keeps focus after re-rendering');
+    await page.locator('#global-stats [data-filter="all"]').focus();
+    await page.keyboard.press(' ');
+    assert.equal(await page.locator('.monitor-card').count(), 8, 'Space applies a filter');
+    const keyboardCard = page.locator('.monitor-card').nth(1);
+    const keyboardCardId = await keyboardCard.getAttribute('data-monitor-id');
+    await keyboardCard.focus();
+    await page.evaluate(() => { window.cardBlurs = 0; document.activeElement.addEventListener('blur', () => window.cardBlurs++); });
+    await page.evaluate(() => refreshUI(true));
+    assert.equal(await page.evaluate(() => window.cardBlurs), 0, 'polling must not move focus off a host card');
+    await page.keyboard.press('Enter');
+    assert.ok(await page.locator('#detail-modal').isVisible(), 'Enter opens host details');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'modal-name', 'opening details moves focus into the dialog');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.monitorId), keyboardCardId, 'closing details returns focus to the host card');
+
     await page.evaluate(() => setFilter('down'));
     assert.equal(await page.locator('.monitor-card').count(), 2);
     await page.evaluate(() => setFilter('all'));
