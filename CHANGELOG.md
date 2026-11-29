@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-11-29
 
 ### Dashboard
 
+- Link the add/edit form labels to their fields, so screen readers announce each field by its label and clicking a label focuses the field. Press Escape to close the open dialog; clicking outside a dialog still closes it.
 - Make the stats filter cards and host cards usable with a keyboard and screen reader. They are now buttons with a visible focus outline, and the active filter is announced as pressed. The host detail dialog takes focus when it opens and returns it to the host card when it closes. Polling no longer moves focus off the focused card.
 
 ## 0.2.0 — 2026-10-26
