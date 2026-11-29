@@ -219,7 +219,8 @@
        class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
     <button type="button" tabindex="-1" aria-label="關閉" onclick="hideDetailModal()"
             class="absolute inset-0 cursor-default"></button>
-    <div class="modal relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-xl overflow-hidden">
+    <div id="detail-dialog" role="dialog" aria-labelledby="modal-name" tabindex="-1"
+         class="modal relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-xl overflow-hidden focus:outline-none">
       
       <div class="p-6">
         <div class="flex justify-between items-start">
@@ -451,6 +452,10 @@
       }, 2300);
     }
 
+    // Cards rendered as native buttons: keep the card layout top-aligned and the text selectable,
+    // and add a visible keyboard focus style.
+    const CARD_BUTTON_CLASS = 'flex flex-col items-stretch text-left select-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:focus-visible:outline-emerald-400';
+
     // ==================== 渲染全域統計（可點擊篩選） ====================
     function renderGlobalStats(stats) {
       const el = document.getElementById('global-stats');
@@ -458,29 +463,38 @@
       const isActive = (f) => currentFilter === f 
         ? 'ring-2 ring-emerald-500 dark:ring-emerald-400' 
         : 'hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-600';
+      const filterButton = (f) => `type="button" data-filter="${f}" aria-pressed="${currentFilter === f}" onclick="setFilter('${f}')"`;
 
-      el.innerHTML = `
-        <div onclick="setFilter('all')" 
-             class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 cursor-pointer transition-all ${isActive('all')}">
-          <div class="text-xs text-slate-400">總監測數</div>
-          <div class="text-4xl font-semibold text-slate-800 dark:text-white mt-1 tabular-nums">${stats.total || 0}</div>
-          ${stats.error ? `<div class="text-xs text-slate-500 mt-1">${stats.error} 個檢查錯誤（不計入離線）</div>` : ''}
-        </div>
-        <div onclick="setFilter('up')" 
-             class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 cursor-pointer transition-all ${isActive('up')}">
-          <div class="text-xs text-emerald-600">目前上線</div>
-          <div class="text-4xl font-semibold text-emerald-600 mt-1 tabular-nums">${stats.up || 0}</div>
-        </div>
-        <div onclick="setFilter('down')" 
-             class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 cursor-pointer transition-all ${isActive('down')}">
-          <div class="text-xs text-rose-600">目前離線</div>
-          <div class="text-4xl font-semibold text-rose-600 mt-1 tabular-nums">${stats.down || 0}</div>
-        </div>
+      const next = el.cloneNode(false);
+      next.innerHTML = `
+        <button ${filterButton('all')}
+                class="${CARD_BUTTON_CLASS} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 cursor-pointer transition-all ${isActive('all')}">
+          <span class="text-xs text-slate-400">總監測數</span>
+          <span class="text-4xl font-semibold text-slate-800 dark:text-white mt-1 tabular-nums">${stats.total || 0}</span>
+          ${stats.error ? `<span class="text-xs text-slate-500 mt-1">${stats.error} 個檢查錯誤（不計入離線）</span>` : ''}
+        </button>
+        <button ${filterButton('up')}
+                class="${CARD_BUTTON_CLASS} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 cursor-pointer transition-all ${isActive('up')}">
+          <span class="text-xs text-emerald-600">目前上線</span>
+          <span class="text-4xl font-semibold text-emerald-600 mt-1 tabular-nums">${stats.up || 0}</span>
+        </button>
+        <button ${filterButton('down')}
+                class="${CARD_BUTTON_CLASS} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 cursor-pointer transition-all ${isActive('down')}">
+          <span class="text-xs text-rose-600">目前離線</span>
+          <span class="text-4xl font-semibold text-rose-600 mt-1 tabular-nums">${stats.down || 0}</span>
+        </button>
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 col-span-2 sm:col-span-1">
           <div class="text-xs text-slate-400">平均可用率</div>
           <div class="text-4xl font-semibold text-slate-800 dark:text-white mt-1 tabular-nums">${formatUptime(stats.avgUptime)}</div>
         </div>
       `;
+
+      // Replace the cards only when they change, so polling does not drop or re-announce keyboard focus.
+      if (!next.isEqualNode(el)) {
+        const focusedFilter = el.contains(document.activeElement) ? document.activeElement.dataset.filter : undefined;
+        el.replaceChildren(...next.childNodes);
+        if (focusedFilter) el.querySelector(`[data-filter="${focusedFilter}"]`).focus({ preventScroll: true });
+      }
 
       const last = document.getElementById('last-check-time');
       last.textContent = stats.lastGlobalCheck 
@@ -589,20 +603,21 @@
     }
 
     // ==================== 心跳圖 ====================
+    // Spans, not divs: the heartbeat is also placed inside host card buttons.
     function createHeartbeat(history) {
-      const container = document.createElement('div');
+      const container = document.createElement('span');
       container.className = 'heartbeat';
       const recent = (history || []).slice(-30);
 
       if (recent.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'text-xs text-slate-400 px-1';
+        const empty = document.createElement('span');
+        empty.className = 'block text-xs text-slate-400 px-1';
         empty.textContent = '尚無檢查紀錄';
         return empty;
       }
 
       recent.forEach(item => {
-        const d = document.createElement('div');
+        const d = document.createElement('span');
         const state = item.error || item.alive === null ? 'error' : item.alive ? 'up' : 'down';
         d.className = `hb-dot ${state}`;
         d.title = `${new Date(item.time).toLocaleTimeString('zh-TW')} · ${state === 'error' ? '檢查錯誤（不計入可用率）' : item.alive ? '上線' : '離線'}${item.rtt != null ? ' ' + item.rtt + 'ms' : ''}`;
@@ -612,55 +627,60 @@
     }
 
     // ==================== 單一監測卡片 ====================
-    function createMonitorCard(monitor) {
+    // Fills `card` in place when given, so a focused card keeps keyboard focus across polls.
+    function createMonitorCard(monitor, card = document.createElement('button')) {
       const uptime = getUptime(monitor);
       const isUp = monitor.status === 'up';
       const isDown = monitor.status === 'down';
       const isError = monitor.status === 'error';
+      const statusText = isUp ? '上線' : isDown ? '離線' : isError ? '檢查錯誤' : '未知';
 
-      const card = document.createElement('div');
-      card.className = `monitor-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 cursor-pointer`;
+      card.type = 'button';
+      card.dataset.monitorId = monitor.id;
+      card.setAttribute('aria-label', `${monitor.name}，${monitor.ip}，${statusText}`);
+      card.className = `monitor-card ${CARD_BUTTON_CLASS} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 cursor-pointer`;
 
+      // Buttons may only contain phrasing content, so the card layout uses spans.
       card.innerHTML = `
-        <div class="flex items-start justify-between">
-          <div class="min-w-0">
-            <div class="font-semibold text-lg leading-tight text-slate-800 dark:text-white truncate">${escapeHtml(monitor.name)}</div>
-            <div class="ip-text text-emerald-600 dark:text-emerald-400 mt-0.5">${escapeHtml(monitor.ip)}</div>
-          </div>
-          <div class="flex items-center gap-x-2">
+        <span class="flex items-start justify-between">
+          <span class="min-w-0">
+            <span class="block font-semibold text-lg leading-tight text-slate-800 dark:text-white truncate">${escapeHtml(monitor.name)}</span>
+            <span class="block ip-text text-emerald-600 dark:text-emerald-400 mt-0.5">${escapeHtml(monitor.ip)}</span>
+          </span>
+          <span class="flex items-center gap-x-2">
             <span class="status-dot ${isUp ? 'status-up' : isDown ? 'status-down' : isError ? 'status-error' : 'status-unknown'}"></span>
             <span class="text-sm font-semibold ${isUp ? 'text-emerald-600' : isDown ? 'text-rose-600' : 'text-slate-400'}">
-              ${isUp ? '上線' : isDown ? '離線' : isError ? '檢查錯誤' : '未知'}
+              ${statusText}
             </span>
-          </div>
-        </div>
+          </span>
+        </span>
 
-        <div class="mt-4 flex items-end justify-between">
-          <div>
+        <span class="mt-4 flex items-end justify-between">
+          <span>
             <span class="text-4xl font-semibold tabular-nums text-slate-800 dark:text-white">${monitor.responseTime ?? '—'}</span>
             <span class="text-xs text-slate-400 ml-1">ms</span>
-          </div>
-          <div class="text-right">
-            <div class="text-xs text-slate-400">${monitor.lastCheck ? formatTimeAgo(monitor.lastCheck) : '未檢查'}</div>
-            <div class="text-xs mt-0.5">
+          </span>
+          <span class="text-right">
+            <span class="block text-xs text-slate-400">${monitor.lastCheck ? formatTimeAgo(monitor.lastCheck) : '未檢查'}</span>
+            <span class="block text-xs mt-0.5">
               可用率 <span class="font-semibold text-emerald-600">${formatUptime(uptime)}</span>
-            </div>
-          </div>
-        </div>
+            </span>
+          </span>
+        </span>
 
-        ${isError ? '<div class="mt-2 text-xs text-slate-500">請檢查監測主機的 ping 工具、權限與設定</div>' : ''}
+        ${isError ? '<span class="mt-2 text-xs text-slate-500">請檢查監測主機的 ping 工具、權限與設定</span>' : ''}
         ${monitor.notes ? `
-        <div class="mt-2 text-xs text-slate-500 dark:text-slate-400 italic truncate" title="${escapeHtml(monitor.notes)}">
+        <span class="mt-2 text-xs text-slate-500 dark:text-slate-400 italic truncate" title="${escapeHtml(monitor.notes)}">
           📍 ${escapeHtml(monitor.notes)}
-        </div>` : ''}
+        </span>` : ''}
 
-        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700">
-          <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-            <div>最近狀態</div>
-            <div>${monitor.totalChecks || 0} 次</div>
-          </div>
-          <div class="hb-container"></div>
-        </div>
+        <span class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700">
+          <span class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+            <span>最近狀態</span>
+            <span>${monitor.totalChecks || 0} 次</span>
+          </span>
+          <span class="block hb-container"></span>
+        </span>
       `;
 
       card.querySelector('.hb-container').appendChild(createHeartbeat(monitor.history));
@@ -679,9 +699,26 @@
     }
 
     // ==================== 渲染群組（完全動態支援自訂類別） ====================
+    function focusMonitorCard(id) {
+      const cards = document.querySelectorAll('#groups-container [data-monitor-id]');
+      Array.from(cards).find(card => card.dataset.monitorId === id)?.focus({ preventScroll: true });
+    }
+
+    // True when both trees have the same categories, headers and cards in the same order.
+    function sameGroupLayout(current, next) {
+      const layout = root => Array.from(root.children, section => ({
+        header: section.firstElementChild,
+        cards: [section.dataset.internalGroup, ...Array.from(section.querySelectorAll('[data-monitor-id]'), card => card.dataset.monitorId)].join('\n')
+      }));
+      const a = layout(current);
+      const b = layout(next);
+      return a.length === b.length && a.every((section, i) => section.cards === b[i].cards && section.header.isEqualNode(b[i].header));
+    }
+
     function renderGroups(monitors) {
       const container = document.getElementById('groups-container');
-      container.innerHTML = '';
+      const next = container.cloneNode(false);
+      const rendered = [];
 
       const filtered = getFilteredMonitors(monitors);
 
@@ -744,8 +781,18 @@
         });
         const grid = section.querySelector('[data-monitor-grid]');
         items.forEach(m => grid.appendChild(createMonitorCard(m)));
-        container.appendChild(section);
+        rendered.push(...items);
+        next.appendChild(section);
       });
+
+      if (sameGroupLayout(container, next)) {
+        // Update the existing cards so polling does not drop or re-announce keyboard focus.
+        container.querySelectorAll('[data-monitor-id]').forEach((card, i) => createMonitorCard(rendered[i], card));
+      } else {
+        const focusedId = container.contains(document.activeElement) ? document.activeElement.dataset.monitorId : undefined;
+        container.replaceChildren(...next.childNodes);
+        if (focusedId !== undefined) focusMonitorCard(focusedId);
+      }
 
       document.getElementById('empty-state').classList.toggle('hidden', hasAny);
       updateReorderControls();
@@ -815,12 +862,16 @@
 
       document.getElementById('detail-modal').classList.remove('hidden');
       document.getElementById('detail-modal').classList.add('flex');
+      document.getElementById('detail-dialog').focus({ preventScroll: true });
     }
 
     function hideDetailModal() {
       const m = document.getElementById('detail-modal');
+      const wasOpen = !m.classList.contains('hidden');
       m.classList.remove('flex');
       m.classList.add('hidden');
+      // Return focus to the host card that opened the dialog.
+      if (wasOpen) focusMonitorCard(currentModalId);
       currentModalId = null;
       currentViewingMonitor = null;
     }
@@ -1009,7 +1060,10 @@
 
       // 鍵盤快捷鍵
       document.addEventListener('keydown', e => {
-        if (e.key === '/' && document.activeElement.tagName === 'BODY') { e.preventDefault(); showAddModal(); }
+        // Cards and the detail dialog can hold focus after mouse use too; treat them like the page body.
+        const shortcutTarget = document.activeElement.tagName === 'BODY'
+          || document.activeElement.matches('[data-filter], [data-monitor-id], #detail-dialog');
+        if (e.key === '/' && shortcutTarget) { e.preventDefault(); showAddModal(); }
         if ((e.key.toLowerCase() === 'r') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); refreshUI(); }
         if (e.key === 'Escape' && !e.isComposing) {
           if (!document.getElementById('form-modal').classList.contains('hidden')) hideFormModal();
