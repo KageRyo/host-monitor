@@ -215,6 +215,10 @@ TEST_BROWSER=1 npm run test:go-contract
 
 完整[驗證範圍與相容性限制](docs/migration.md)另有說明。
 
+## 安全性
+
+發現安全漏洞時，請私下回報，不要開公開 issue。做法見[安全政策](SECURITY.md)（英文）。
+
 ## License
 
 [MIT](LICENSE) © 2026 Chien-Hsun Chang.

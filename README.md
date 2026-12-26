@@ -236,6 +236,10 @@ required for production builds. `npm run start:legacy` retains the original Node
 backend for rollback and comparison; never run it against a live Go data file.
 See [verification coverage and compatibility limits](docs/migration.md).
 
+## Security
+
+Report vulnerabilities privately, not in a public issue. See the [security policy](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE) © 2026 Chien-Hsun Chang.
