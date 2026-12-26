@@ -2,7 +2,7 @@
 
 ## Binary
 
-Build with Go 1.27.3 (`go build -o host-monitor .`), or extract the release archive
+Build with Go 1.27.5 (`go build -o host-monitor .`), or extract the release archive
 for your operating system and architecture. Go embeds the checked-in frontend;
 you do not need Node.js/npm. Linux probes execute the system `/bin/ping` directly
 instead of searching PATH. Linux also needs `iputils-ping` (Debian/Ubuntu:
@@ -84,7 +84,7 @@ python3 scripts/build-release.py --os windows --arch amd64
 python3 scripts/build-release.py --os windows --arch arm64
 ```
 
-The script selects `GOTOOLCHAIN=go1.27.3`, disables CGO, trims paths/VCS metadata
+The script selects `GOTOOLCHAIN=go1.27.5`, disables CGO, trims paths/VCS metadata
 and build IDs, verifies repeated binary equality, and writes archives/checksums
 under `dist/`. Go modules are pinned in `go.mod`/`go.sum`. Reproducibility means
 identical inputs and toolchain produce identical artifacts; dependency, compiler,

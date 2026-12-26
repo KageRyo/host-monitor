@@ -9,7 +9,7 @@ A lightweight, self-hosted dashboard for checking whether servers, NAS devices, 
 [![Go CI](https://img.shields.io/github/actions/workflow/status/KageRyo/host-monitor/go.yml?branch=main&label=Go%20CI)](https://github.com/KageRyo/host-monitor/actions/workflows/go.yml)
 [![Demo CI](https://img.shields.io/github/actions/workflow/status/KageRyo/host-monitor/demo-pages.yml?branch=main&label=Demo%20CI)](https://github.com/KageRyo/host-monitor/actions/workflows/demo-pages.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=KageRyo_server-monitor&metric=alert_status)](https://sonarcloud.io/dashboard?id=KageRyo_server-monitor)
-[![Go](https://img.shields.io/badge/Go-1.27.3-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Storage](https://img.shields.io/badge/storage-local_JSON-blue)](#data-and-logs)
 [![GitHub stars](https://img.shields.io/github/stars/KageRyo/host-monitor?style=flat)](https://github.com/KageRyo/host-monitor/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/KageRyo/host-monitor)](https://github.com/KageRyo/host-monitor/commits)
@@ -35,7 +35,7 @@ Unchecked hosts show `—` for uptime and are excluded from the global average. 
 ## Quick start
 
 The production service is a standalone Go executable with the dashboard embedded.
-Build with Go 1.27.3, or extract a release archive. Linux requires a working
+Build with Go 1.27.5, or extract a release archive. Linux requires a working
 `iputils-ping`; Windows uses the native ICMP API and does not need administrator
 privileges or a separate ping tool. Node/npm are only for frontend development,
 the retained legacy tests and performance comparison.

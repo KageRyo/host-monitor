@@ -9,7 +9,7 @@
 [![Go CI](https://img.shields.io/github/actions/workflow/status/KageRyo/host-monitor/go.yml?branch=main&label=Go%20CI)](https://github.com/KageRyo/host-monitor/actions/workflows/go.yml)
 [![Demo CI](https://img.shields.io/github/actions/workflow/status/KageRyo/host-monitor/demo-pages.yml?branch=main&label=Demo%20CI)](https://github.com/KageRyo/host-monitor/actions/workflows/demo-pages.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=KageRyo_server-monitor&metric=alert_status)](https://sonarcloud.io/dashboard?id=KageRyo_server-monitor)
-[![Go](https://img.shields.io/badge/Go-1.27.3-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Storage](https://img.shields.io/badge/storage-local_JSON-blue)](#資料與日誌)
 [![GitHub stars](https://img.shields.io/github/stars/KageRyo/host-monitor?style=flat)](https://github.com/KageRyo/host-monitor/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/KageRyo/host-monitor)](https://github.com/KageRyo/host-monitor/commits)
@@ -32,7 +32,7 @@
 
 ## 快速開始
 
-正式服務改為 Go 獨立執行檔，內嵌原有 dashboard。可使用 Go 1.27.3 編譯，或解壓縮對應平台的 release。Linux 需要系統 `iputils-ping`；Windows 使用原生 ICMP API，不需管理員權限。Node/npm 僅用於前端開發、保留的舊版測試與效能比較。
+正式服務改為 Go 獨立執行檔，內嵌原有 dashboard。可使用 Go 1.27.5 編譯，或解壓縮對應平台的 release。Linux 需要系統 `iputils-ping`；Windows 使用原生 ICMP API，不需管理員權限。Node/npm 僅用於前端開發、保留的舊版測試與效能比較。
 
 ```bash
 git clone https://github.com/KageRyo/host-monitor.git
