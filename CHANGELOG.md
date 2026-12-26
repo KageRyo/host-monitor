@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 — 2026-12-26
+
+### Security
+
+- Build with Go 1.27.5. The 0.2.1 executables were built with Go 1.27.3, and `govulncheck` finds seven standard-library vulnerabilities in the Linux amd64 file. One of them, GO-2026-6859, can crash a server that limits request size, as this one does.
+
 ## 0.2.1 — 2026-11-29
 
 ### Dashboard

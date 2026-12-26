@@ -19,7 +19,7 @@ p.add_argument('--arch', choices=['amd64', 'arm64'], required=True)
 p.add_argument('--output', type=Path, default=root / 'dist')
 a = p.parse_args()
 a.output.mkdir(parents=True, exist_ok=True)
-env = dict(os.environ, CGO_ENABLED='0', GOOS=a.os, GOARCH=a.arch, GOTOOLCHAIN='go1.27.3')
+env = dict(os.environ, CGO_ENABLED='0', GOOS=a.os, GOARCH=a.arch, GOTOOLCHAIN='go1.27.5')
 name = 'host-monitor' + ('.exe' if a.os == 'windows' else '')
 with tempfile.TemporaryDirectory(prefix='host-monitor-build-') as tmp:
     staging = Path(tmp)
