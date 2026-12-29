@@ -14,6 +14,8 @@ import (
 	"time"
 )
 
+const responseWriteTimeout = 30 * time.Second
+
 func respond(w http.ResponseWriter, code int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(code)
@@ -102,6 +104,29 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	response := &bufferedResponse{ResponseWriter: w}
+	s.serveAPI(response, r, path, method, body)
+	response.send()
+}
+
+// bufferedResponse keeps an API response in memory until the service lock is
+// released, so a client that stops reading cannot hold up checks and alerts.
+type bufferedResponse struct {
+	http.ResponseWriter
+	code int
+	body bytes.Buffer
+}
+
+func (b *bufferedResponse) WriteHeader(code int)        { b.code = code }
+func (b *bufferedResponse) Write(p []byte) (int, error) { return b.body.Write(p) }
+func (b *bufferedResponse) send() {
+	// Limits the write only. Manual checks may take longer than this to finish.
+	_ = http.NewResponseController(b.ResponseWriter).SetWriteDeadline(time.Now().Add(responseWriteTimeout))
+	b.ResponseWriter.WriteHeader(b.code)
+	_, _ = b.ResponseWriter.Write(b.body.Bytes())
+}
+
+func (s *Service) serveAPI(w http.ResponseWriter, r *http.Request, path, method string, body map[string]any) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.closed {
