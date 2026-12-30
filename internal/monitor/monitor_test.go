@@ -224,3 +224,59 @@ func TestSystemProbeLoopback(t *testing.T) {
 		t.Fatal("cancelled probe was accepted")
 	}
 }
+
+// stalledWriter behaves like a client that stops reading its response.
+type stalledWriter struct {
+	*httptest.ResponseRecorder
+	writing chan struct{}
+	release chan struct{}
+}
+
+func (w *stalledWriter) Write(p []byte) (int, error) {
+	close(w.writing)
+	<-w.release
+	return w.ResponseRecorder.Write(p)
+}
+
+func TestStalledClientDoesNotBlockChecks(t *testing.T) {
+	var probes atomic.Int32
+	c := testConfig(t)
+	alive := true
+	s, e := New(c, filepath.Join(t.TempDir(), "monitors.json"), nil, func(context.Context, string) Result {
+		probes.Add(1)
+		return Result{Alive: &alive}
+	})
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(s.Close)
+	s.state.Monitors = append(s.state.Monitors, newMonitor("192.0.2.1"))
+
+	stalled := &stalledWriter{httptest.NewRecorder(), make(chan struct{}), make(chan struct{})}
+	finished := make(chan struct{})
+	go func() {
+		s.ServeHTTP(stalled, httptest.NewRequest("GET", "/api/monitors", nil))
+		close(finished)
+	}()
+	<-stalled.writing
+
+	checked := make(chan int, 1)
+	go func() {
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest("POST", "/api/check-all", nil))
+		checked <- w.Code
+	}()
+	select {
+	case code := <-checked:
+		if code != 200 || probes.Load() != 1 {
+			t.Errorf("check-all returned %d after %d probes", code, probes.Load())
+		}
+	case <-time.After(5 * time.Second):
+		t.Error("a stalled client blocked checks")
+	}
+	close(stalled.release)
+	<-finished
+	if stalled.Code != 200 || !strings.Contains(stalled.Body.String(), "192.0.2.1") {
+		t.Errorf("stalled client received %d %s", stalled.Code, stalled.Body)
+	}
+}
