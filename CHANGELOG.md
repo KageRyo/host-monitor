@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3 — 2026-12-30
+
+### Go service
+
+- Keep checks, alerts and the API running when a client stops reading a response, for example a laptop that goes to sleep. Before, one such client could freeze the whole service until its connection ended. Sending a response is now limited to 30 seconds.
+
 ## 0.2.2 — 2026-12-26
 
 ### Security

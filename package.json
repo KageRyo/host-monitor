@@ -1,6 +1,6 @@
 {
   "name": "host-monitor",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "A self-hosted Go service for monitoring hosts, NAS devices and printers.",
   "scripts": {
     "start": "go run .",
